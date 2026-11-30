@@ -1,7 +1,7 @@
 "use client";
 
 import Btn from "@/src/Btn";
-import Card from "@/src/cards/Card";
+import CardDecks from "@/src/cards/CardDecks";
 import { useState } from "react";
 
 const Home = () => {
@@ -20,7 +20,7 @@ const Home = () => {
           desc={isBtnClicked ? `카드 목록 숨기기` : `카드 목록 보기`}
         />
       </div>
-      <div className={`h-full`}>{isBtnClicked ? <Card /> : <></>}</div>
+      <div className={`h-full`}>{isBtnClicked ? <CardDecks /> : <></>}</div>
     </>
   );
 };

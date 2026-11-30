@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { CardShapes, CardVals, TCard } from "./cardType";
+import { CardShapes, TCard } from "./cardType";
 
 type MidShape = {
   top: boolean;
