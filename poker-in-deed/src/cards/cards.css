@@ -1,6 +1,7 @@
 .card_frame {
   width: 100%;
   aspect-ratio: 1/1.62;
+  border: 0.01cqw solid rgb(65, 6, 71);
   border-radius: 10cqw;
   background-color: rgb(235, 235, 235);
   overflow: hidden;

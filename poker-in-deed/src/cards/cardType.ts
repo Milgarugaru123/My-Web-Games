@@ -36,3 +36,12 @@ export const cardVals: Readonly<CardVals>[] = [
   `Q`,
   `K`,
 ];
+
+export const cards: TCard[] = Array(cardShapes.length * cardVals.length)
+  .fill(0)
+  .map((x, i) => {
+    return {
+      shape: cardShapes[Math.floor(i / cardVals.length)],
+      val: cardVals[i % cardVals.length],
+    };
+  });

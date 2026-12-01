@@ -1,51 +1,55 @@
 import Card from "@/src/cards/Card";
 import CardBack from "@/src/cards/CardBack";
+import { TPos, T8Direction, rotationToNum } from "@/src/pos";
 import { TCard } from "@/src/cards/cardType";
 
 type TCardPiles = {
-  //   size: number;
-
+  stack: number;
+  size: number;
+  pos: TPos;
+  rotation: T8Direction;
   maxAmount: number;
   amount: number;
-  card: TCard | null;
+  card?: TCard;
 };
 
-const CardPiles = ({ maxAmount, amount, card = null }: TCardPiles) => {
+const CardPiles = ({
+  stack,
+  size,
+  pos,
+  rotation,
+  maxAmount,
+  amount,
+  card,
+}: TCardPiles) => {
   return (
-    <>
-      {amount <= 0 ? (
-        <></>
-      ) : (
-        <div className={`w-50 absolute left-25 top-30 rotate-270`}>
-          {card !== null ? (
-            <Card shape={card.shape} val={card.val} />
-          ) : (
-            <CardBack />
-          )}
-        </div>
-      )}
-      {amount <= maxAmount / 4 ? (
-        <></>
-      ) : (
-        <div className={`w-50 absolute left-25 top-29 rotate-270`}>
-          <CardBack />
-        </div>
-      )}
-      {amount <= maxAmount / 2 ? (
-        <></>
-      ) : (
-        <div className={`w-50 absolute left-25 top-28 rotate-270`}>
-          <CardBack />
-        </div>
-      )}
-      {amount <= (maxAmount * 3) / 4 ? (
-        <></>
-      ) : (
-        <div className={`w-50 absolute left-25 top-27 rotate-270`}>
-          <CardBack />
-        </div>
-      )}
-    </>
+    <div>
+      {Array(stack)
+        .fill(0)
+        .map((layer, i) => {
+          if (amount <= (maxAmount * i) / stack)
+            return <div key={`cardPile_${stack}_${i}`}></div>;
+          else
+            return (
+              <div
+                key={`cardPile_${stack}_${i}`}
+                className={`absolute`}
+                style={{
+                  width: `calc(var(--spacing) * ${size})`,
+                  left: `calc(var(--spacing) * ${pos.left})`,
+                  top: `calc(var(--spacing) * ${pos.top ? pos.top - i * 0.25 + stack / 8 : stack / 8})`,
+                  rotate: `${rotationToNum(-15, rotation)}deg`,
+                }}
+              >
+                {card ? (
+                  <Card shape={card.shape} val={card.val} />
+                ) : (
+                  <CardBack />
+                )}
+              </div>
+            );
+        })}
+    </div>
   );
 };
 
