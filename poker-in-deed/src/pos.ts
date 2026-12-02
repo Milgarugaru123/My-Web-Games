@@ -14,8 +14,12 @@ export type T8Direction =
   | `s-east`
   | `s-west`;
 
-export const rotationToNum = (curRot: number, rot?: T8Direction): number => {
-  if (!rot) return curRot;
+export type TRotation = {
+  rot?: T8Direction;
+  curRot?: number;
+};
+
+export const rotationToNum = ({ rot, curRot = 0 }: TRotation): number => {
   switch (rot) {
     case `east`:
       return 90 - curRot;
@@ -40,5 +44,8 @@ export const rotationToNum = (curRot: number, rot?: T8Direction): number => {
 
     case `s-west`:
       return 225 - curRot;
+
+    default:
+      return curRot;
   }
 };

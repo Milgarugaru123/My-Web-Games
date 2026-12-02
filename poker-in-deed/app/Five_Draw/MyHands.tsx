@@ -14,9 +14,9 @@ const MyHands = ({ cards }: TMyHands) => {
         return (
           <div key={i} className={`w-[25cqb] mx-auto relative`}>
             <div
-              className={`w-full absolute top-0`}
+              className={`w-full absolute top-0 cursor-pointer hover:-translate-y-5`}
               style={{
-                left: `${i * 10 - cards.length * 5}cqb`,
+                left: `${i * 10 - (cards.length - 1) * 5}cqb`,
               }}
             >
               <Card shape={card.shape} val={card.val} />

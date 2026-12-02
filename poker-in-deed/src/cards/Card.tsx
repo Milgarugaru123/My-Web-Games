@@ -1,7 +1,6 @@
 import "./cards.css";
 import CardInner from "./CardInner";
 import { TCard } from "./cardType";
-import { div } from "motion/react-client";
 
 const makeSideShape = ({ shape, val }: TCard) => {
   return (

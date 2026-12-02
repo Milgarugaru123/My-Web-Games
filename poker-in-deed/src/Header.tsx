@@ -6,7 +6,7 @@ const Header = () => {
       className={`w-full py-3 border-b-10 border-[#5a3a27] bg-[#351500] sticky top-0 z-50`}
     >
       <nav
-        className={`text-2xl w-full max-w-[80lvw] mx-auto flex justify-between items-center`}
+        className={`text-2xl w-full max-w-[80lvw] mx-auto flex justify-between items-center gap-10`}
       >
         <div className={`whitespace-nowrap`}>
           <Link href={`/`}>Poker in Deed!</Link>
