@@ -85,7 +85,7 @@ const fiveCardDraw = () => {
           <CardPiles
             stack={cardsAmount}
             size={50}
-            pos={{ left: 25, top: 30 }}
+            pos={{ left: 25, top: 20 }}
             rotation={{ rot: "west" }}
             maxAmount={cardsAmount}
             amount={cardPileAmount}
@@ -93,16 +93,18 @@ const fiveCardDraw = () => {
           <CardPiles
             stack={cardsAmount}
             size={50}
-            pos={{ left: 25, top: 100 }}
+            pos={{ left: 25, top: 90 }}
             rotation={{ rot: "west", curRot: 0 }}
             maxAmount={cardsAmount}
             amount={usedCardPileAmount}
-            // card={usedCardPile}
           />
           {gamePhase == `started` ? (
             <div className={`mt-10 mx-auto`}>
               <Btn
                 func={() => {
+                  setUsedCardPileAmount((prev) => {
+                    return (prev = playerNum);
+                  });
                   setGamePhase((prev) => {
                     return (prev = `first draw`);
                   });

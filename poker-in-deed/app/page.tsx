@@ -27,7 +27,7 @@ const Home = () => {
         ) : (
           <div className={`w-2/3 mt-20 m-auto flex flex-col`}>
             <div
-              className={`flex flex-wrap justify-center items-end gap-y-10 pointer-events-none`}
+              className={`flex flex-wrap justify-center items-end gap-x-15 gap-y-10 pointer-events-none`}
             >
               <div className={`flex flex-col items-center gap-y-5`}>
                 <div className={`text-4xl font-bold text-nowrap`}>
@@ -38,7 +38,7 @@ const Home = () => {
                 </div>
               </div>
               <div
-                className={`text-[6rem]/none pl-5 text-[#fad42c] text-shadow-[0_0_10px_#ffe883] text-nowrap`}
+                className={`text-[7rem]/none text-[#fad42c] text-shadow-[0_0_10px_#ffe883] text-nowrap`}
               >
                 "Poker in Deed!"
               </div>
