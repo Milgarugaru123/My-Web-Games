@@ -2,30 +2,23 @@
 
 import Btn from "@/src/Btn";
 import CardPiles from "@/src/cards/CardPiles";
-import { cardShapes, cardVals, TCard, cards } from "@/src/cards/cardType";
+import { cards, cardShuffle, TCard } from "@/src/cards/cardType";
 import { useState } from "react";
 import MyHands from "./MyHands";
-import { gameStart } from "./gameSystem";
+import { TGamePhase, gameStart } from "./gameSystem";
+import NumInput from "@/src/NumInput";
 // import { motion } from "motion/react";
 
-const pokerCards: TCard[] = cards.map((x) => x).sort(() => Math.random() - 0.5);
-// console.log(pokerCards);
-
-type TGamePhase =
-  | `not playing`
-  | `started`
-  | `first draw`
-  | `drawing card`
-  | `first bet`
-  | `second draw`
-  | `second bet`
-  | `open hands`;
+const pokerCards: { deck: TCard[] } = {
+  deck: cardShuffle(cards.map((x) => x)),
+};
 
 const fiveCardDraw = () => {
-  const cardsAmount = cardShapes.length * cardVals.length;
+  const cardsAmount = pokerCards.deck.length;
   const [cardPileAmount, setCardPileAmount] = useState<number>(cardsAmount);
   const [usedCardPileAmount, setUsedCardPileAmount] = useState<number>(0);
   const [gamePhase, setGamePhase] = useState<TGamePhase>(`not playing`);
+  console.log(gamePhase);
 
   const playerNum = 4; // index 0번이 본인, 이론상 최대 10명
   const [playerHands, setPlayerHands] = useState<TCard[][]>(
@@ -38,7 +31,7 @@ const fiveCardDraw = () => {
   const drawCard = (player: number, index: number): number => {
     if (playerHands[player].length < maxHandsAmount) {
       setPlayerHands((prev) => {
-        prev[player].push(pokerCards[index]);
+        prev[player].push(pokerCards.deck[index]);
         return prev;
       });
       return 1;
@@ -59,8 +52,14 @@ const fiveCardDraw = () => {
           drawCardInit(drawCnt + 1);
         }, 500);
       }
-    }
+    } else
+      setGamePhase((prev) => {
+        return (prev = `first bet`);
+      });
   };
+
+  const [chips, setChips] = useState<number>(0); //추후에 전역 데이터로 변경 필요
+  console.log(chips);
 
   // console.log(playerHands, cardPileAmount);
 
@@ -102,15 +101,64 @@ const fiveCardDraw = () => {
             <div className={`mt-10 mx-auto`}>
               <Btn
                 func={() => {
-                  setUsedCardPileAmount((prev) => {
-                    return (prev = playerNum);
-                  });
                   setGamePhase((prev) => {
                     return (prev = `first draw`);
                   });
                   drawCardInit(0);
                 }}
-                desc={`Five Cards 드로우! ( ${playerNum}명 )`}
+                desc={`Five Cards in Draw! ( ${playerNum}명 )`}
+              />
+            </div>
+          ) : (
+            <></>
+          )}
+          {gamePhase == `first bet` || 1 ? (
+            <div
+              className={`w-full flex flex-col justify-end items-center absolute bottom-[25cqb] gap-y-5`}
+            >
+              <label
+                className={`flex text-xl font-bold justify-center items-center gap-x-3`}
+              >
+                <NumInput
+                  desc={`베팅할 칩 수`}
+                  len={140}
+                  min={0}
+                  max={100}
+                  step={1}
+                  func={(val: number) => {
+                    setChips((prev) => {
+                      return (prev = val);
+                    });
+                  }}
+                />
+                개
+              </label>
+              <Btn
+                size={{ fontSize: "xl" }}
+                func={() => {
+                  setGamePhase((prev) => {
+                    return (prev = `second draw`);
+                  });
+                }}
+                desc={`Chips in Betting! ( ${0} 개 보유 중 )`}
+              />
+
+              <Btn
+                size={{ fontSize: "lg", x: 6, y: 2 }}
+                func={() => {
+                  setGamePhase((prev) => {
+                    return (prev = `not playing`);
+                  });
+                  setPlayerHands((prev) => {
+                    prev[0] = [];
+                    return prev;
+                  });
+                  pokerCards.deck = cardShuffle(pokerCards.deck);
+                  setCardPileAmount((prev) => {
+                    return (prev = pokerCards.deck.length);
+                  });
+                }}
+                desc={`Fold in Betting...`}
               />
             </div>
           ) : (
@@ -118,7 +166,7 @@ const fiveCardDraw = () => {
           )}
 
           <div className={`w-full absolute bottom-[20cqb]`}>
-            <MyHands cards={playerHands[0]} />
+            <MyHands cards={playerHands[0]} phase={gamePhase} />
           </div>
         </>
       )}

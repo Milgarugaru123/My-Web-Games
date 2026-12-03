@@ -45,3 +45,6 @@ export const cards: TCard[] = Array(cardShapes.length * cardVals.length)
       val: cardVals[i % cardVals.length],
     };
   });
+
+export const cardShuffle = (cards: TCard[]) =>
+  cards.sort(() => Math.random() - 0.5);

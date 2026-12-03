@@ -1,0 +1,10 @@
+.num_input::-webkit-outer-spin-button,
+.num_input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+.num_input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  margin: 0;
+}
