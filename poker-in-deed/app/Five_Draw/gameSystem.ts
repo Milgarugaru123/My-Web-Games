@@ -4,7 +4,9 @@ export type TGamePhase =
   | `first draw`
   | `first bet`
   | `second draw`
+  | `exchange hands`
   | `second bet`
-  | `open hands`;
+  | `open hands`
+  | `intermission`;
 
 export const gameStart = () => {};

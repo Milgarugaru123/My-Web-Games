@@ -14,7 +14,7 @@ const CardDecks = () => {
 
   return (
     <div
-      className={`w-full max-w-[90lvw] items-center grid grid-cols-6 gap-3 mx-auto mt-3`}
+      className={`w-full max-w-[90lvw] items-center grid grid-cols-6 gap-3 mx-auto`}
     >
       {cardList.map((shape) => {
         return shape.map((card) => {

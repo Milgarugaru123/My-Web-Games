@@ -14,16 +14,17 @@ const Home = () => {
 
   return (
     <>
-      {cardListToggle ? (
-        <div className={`mx-auto mt-5 mb-2`}>
-          <Btn func={toggleBtn} desc={`카드 목록 숨기기`} />
-        </div>
-      ) : (
-        <></>
-      )}
-      <div className={`h-full`}>
+      <div className={`w-full h-full flex flex-col justify-center`}>
         {cardListToggle ? (
-          <CardDecks />
+          <>
+            <div className={`mx-auto my-10`}>
+              <Btn func={toggleBtn} desc={`카드 목록 숨기기`} />
+            </div>
+            <CardDecks />
+            <div className={`mx-auto my-10`}>
+              <Btn func={toggleBtn} desc={`카드 목록 숨기기`} />
+            </div>
+          </>
         ) : (
           <div className={`w-2/3 mt-20 m-auto flex flex-col`}>
             <div
@@ -38,9 +39,9 @@ const Home = () => {
                 </div>
               </div>
               <div
-                className={`text-[7rem]/none text-[#fad42c] text-shadow-[0_0_10px_#ffe883] text-nowrap`}
+                className={`text-[7rem]/none text-[#fad42c] text-shadow-[0_0_10px_#ffe883]  text-nowrap`}
               >
-                "Poker in Deed!"
+                “Poker in Deed!”
               </div>
             </div>
             {cardListToggle ? (

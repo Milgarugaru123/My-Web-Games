@@ -198,7 +198,7 @@ const CardInner = ({ shape, val }: TCard) => {
             height={10000}
             src={`/card_faces/${shape}_${val}.png`}
             alt={`${shape} ${val}`}
-            className={`shadow-lg ${shape == `diamond` || shape == `heart` ? `shadow-red-400` : `shadow-gray-600`}`}
+            className={`shadow-[0_0_2.5cqb_#000000] ${shape == `diamond` || shape == `heart` ? `shadow-red-400` : `shadow-gray-600`}`}
           />
         </div>
       );

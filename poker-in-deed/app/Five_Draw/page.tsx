@@ -14,19 +14,25 @@ const pokerCards: { deck: TCard[] } = {
 };
 
 const fiveCardDraw = () => {
-  const cardsAmount = pokerCards.deck.length;
+  const cardsAmount: number = pokerCards.deck.length;
   const [cardPileAmount, setCardPileAmount] = useState<number>(cardsAmount);
   const [usedCardPileAmount, setUsedCardPileAmount] = useState<number>(0);
   const [gamePhase, setGamePhase] = useState<TGamePhase>(`not playing`);
   console.log(gamePhase);
 
   const playerNum = 4; // index 0번이 본인, 이론상 최대 10명
+  const maxHandsAmount = 5;
   const [playerHands, setPlayerHands] = useState<TCard[][]>(
     Array(playerNum)
       .fill(0)
       .map((player) => (player = [])),
   );
-  const maxHandsAmount = 5;
+  const [cardSelects, setCardSelects] = useState<boolean[][]>(
+    Array(playerNum)
+      .fill(0)
+      .map((player) => (player = [])),
+  );
+  // console.log(cardSelects);
 
   const drawCard = (player: number, index: number): number => {
     if (playerHands[player].length < maxHandsAmount) {
@@ -38,48 +44,64 @@ const fiveCardDraw = () => {
     } else return 0;
   };
   const drawCardInit = (drawCnt: number) => {
+    if (maxHandsAmount * playerNum > cardsAmount) return;
     if (drawCnt < maxHandsAmount) {
-      if ((drawCnt + 1) * playerNum < cardsAmount) {
-        setTimeout(() => {
-          setCardPileAmount((prev) => {
-            return (prev -= playerNum);
+      setTimeout(() => {
+        setCardPileAmount((prev) => {
+          return (prev -= playerNum);
+        });
+        Array(playerNum)
+          .fill(0)
+          .map((x, i) => {
+            return (x = drawCard(i, drawCnt * playerNum + i));
           });
-          Array(playerNum)
-            .fill(0)
-            .map((x, i) => {
-              return (x = drawCard(i, drawCnt * playerNum + i));
-            });
-          drawCardInit(drawCnt + 1);
-        }, 500);
-      }
+        drawCardInit(drawCnt + 1);
+      }, 800);
     } else
-      setGamePhase((prev) => {
-        return (prev = `first bet`);
-      });
+      setTimeout(() => {
+        setGamePhase((prev) => {
+          return (prev = `first bet`);
+        });
+      }, 500);
   };
 
-  const [chips, setChips] = useState<number>(0); //추후에 전역 데이터로 변경 필요
-  console.log(chips);
+  const [chips, setChips] = useState<number>(1000); //추후에 전역 데이터로 변경 필요
+  const [bets, setBets] = useState<number | undefined>(undefined);
+  // console.log(chips, bets);
 
   // console.log(playerHands, cardPileAmount);
 
   return (
     <main className={`w-full flex-1 flex flex-col overflow-hidden relative`}>
       {gamePhase == `not playing` ? (
-        <div className={`m-auto`}>
-          <Btn
-            size={{ fontSize: `4xl`, x: 8, y: 3 }}
-            isBold={true}
-            func={() => {
-              setGamePhase((prev) => {
-                return (prev = `started`);
-              });
-              gameStart();
-            }}
-            desc={`게임 시작`}
-          />
-        </div>
+        // 게임 시작 전
+        <>
+          <div
+            className={`w-3/4 absolute top-[10cqb] self-center flex flex-wrap justify-center items-end gap-x-15 gap-y-10`}
+          >
+            <div className={`text-5xl font-bold text-nowrap`}>Poker in...</div>
+            <div
+              className={`text-[7rem]/none text-[#fad42c] text-shadow-[0_0_10px_#ffe883] text-nowrap`}
+            >
+              “Five Cards Draw”
+            </div>
+          </div>
+          <div className={`m-auto z-10`}>
+            <Btn
+              size={{ fontSize: `4xl`, x: 8, y: 3 }}
+              isBold={true}
+              func={() => {
+                setGamePhase((prev) => {
+                  return (prev = `first draw`);
+                });
+                gameStart();
+              }}
+              desc={`게임 시작`}
+            />
+          </div>
+        </>
       ) : (
+        // 게임 시작 후
         <>
           <CardPiles
             stack={cardsAmount}
@@ -97,76 +119,131 @@ const fiveCardDraw = () => {
             maxAmount={cardsAmount}
             amount={usedCardPileAmount}
           />
-          {gamePhase == `started` ? (
-            <div className={`mt-10 mx-auto`}>
-              <Btn
-                func={() => {
-                  setGamePhase((prev) => {
-                    return (prev = `first draw`);
-                  });
-                  drawCardInit(0);
-                }}
-                desc={`Five Cards in Draw! ( ${playerNum}명 )`}
-              />
-            </div>
-          ) : (
-            <></>
-          )}
-          {gamePhase == `first bet` || 1 ? (
-            <div
-              className={`w-full flex flex-col justify-end items-center absolute bottom-[25cqb] gap-y-5`}
-            >
-              <label
-                className={`flex text-xl font-bold justify-center items-center gap-x-3`}
+          {
+            // 카드 드로우 전
+            gamePhase == "first draw" ? (
+              <div className={`mt-10 mx-auto`}>
+                <Btn
+                  func={() => {
+                    setGamePhase((prev) => {
+                      return (prev = `intermission`);
+                    });
+                    drawCardInit(0);
+                  }}
+                  desc={`Five Cards in Draw! ( ${playerNum}명 )`}
+                />
+              </div>
+            ) : (
+              <></>
+            )
+          }
+          {
+            // 첫 번째 베팅
+            gamePhase == `first bet` ? (
+              <div
+                className={`w-full flex flex-col justify-end items-center absolute bottom-[25cqb] gap-y-5`}
               >
-                <NumInput
-                  desc={`베팅할 칩 수`}
-                  len={140}
-                  min={0}
-                  max={100}
-                  step={1}
-                  func={(val: number) => {
+                <label
+                  className={`flex text-xl font-bold justify-center items-center gap-x-3`}
+                >
+                  <NumInput
+                    desc={`베팅할 칩 수`}
+                    len={140}
+                    min={0}
+                    max={chips}
+                    step={1}
+                    func={(val: string) => {
+                      setBets((prev) => {
+                        return (prev = val == `` ? undefined : +val);
+                      });
+                    }}
+                  />
+                  개
+                </label>
+                <Btn
+                  size={{ fontSize: "xl" }}
+                  func={() => {
+                    if (bets === undefined) {
+                      window.alert(`숫자 입력 필수`);
+                      return;
+                    }
+                    setGamePhase((prev) => {
+                      return (prev = `intermission`);
+                    });
                     setChips((prev) => {
-                      return (prev = val);
+                      return (prev -= bets);
+                    });
+                    setTimeout(() => {
+                      setGamePhase((prev) => {
+                        return (prev = `second draw`);
+                      });
+                    }, 500);
+                  }}
+                  desc={`Chips in Betting! ( ${chips} 개 보유 중 )`}
+                />
+
+                <Btn
+                  size={{ fontSize: "lg", x: 6, y: 2 }}
+                  func={() => {
+                    setGamePhase((prev) => {
+                      return (prev = `not playing`);
+                    });
+                    setPlayerHands((prev) => {
+                      prev[0] = [];
+                      return prev;
+                    });
+                    pokerCards.deck = cardShuffle(pokerCards.deck);
+                    setCardPileAmount((prev) => {
+                      return (prev = pokerCards.deck.length);
                     });
                   }}
+                  desc={`Fold in Betting...`}
                 />
-                개
-              </label>
-              <Btn
-                size={{ fontSize: "xl" }}
-                func={() => {
-                  setGamePhase((prev) => {
-                    return (prev = `second draw`);
-                  });
-                }}
-                desc={`Chips in Betting! ( ${0} 개 보유 중 )`}
-              />
-
-              <Btn
-                size={{ fontSize: "lg", x: 6, y: 2 }}
-                func={() => {
-                  setGamePhase((prev) => {
-                    return (prev = `not playing`);
-                  });
-                  setPlayerHands((prev) => {
-                    prev[0] = [];
-                    return prev;
-                  });
-                  pokerCards.deck = cardShuffle(pokerCards.deck);
-                  setCardPileAmount((prev) => {
-                    return (prev = pokerCards.deck.length);
-                  });
-                }}
-                desc={`Fold in Betting...`}
-              />
-            </div>
-          ) : (
-            <></>
-          )}
+              </div>
+            ) : (
+              <></>
+            )
+          }
+          {
+            // 카드 교환 선택
+            gamePhase == "second draw" || 1 ? (
+              <div
+                className={`w-full flex flex-col justify-end items-center absolute bottom-[40cqb]`}
+              >
+                <Btn
+                  size={{ fontSize: "3xl", x: 7, y: 3 }}
+                  func={() => {
+                    setGamePhase((prev) => {
+                      return (prev = "exchange hands");
+                    });
+                    setTimeout(() => {
+                      setGamePhase((prev) => {
+                        return (prev = "second bet");
+                      });
+                    }, 500);
+                  }}
+                  desc={`Hands in Exchange!`}
+                />
+              </div>
+            ) : (
+              <></>
+            )
+          }
 
           <div className={`w-full absolute bottom-[20cqb]`}>
-            <MyHands cards={playerHands[0]} phase={gamePhase} />
+            <MyHands
+              cards={playerHands[0]}
+              phase={gamePhase}
+              func={(selects: boolean[]) => {
+                setCardSelects((prev) => {
+                  return Array(playerNum)
+                    .fill(0)
+                    .map((select, i) => {
+                      return i === 0 ? selects : cardSelects[i];
+                    });
+                });
+              }}
+            />
           </div>
         </>
       )}
