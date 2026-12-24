@@ -22,7 +22,7 @@ const fiveCardDraw = () => {
 
   const playerNum = 4; // index 0번이 본인, 이론상 최대 10명
   const maxHandsAmount = 5;
-  const [playerHands, setPlayerHands] = useState<TCard[][]>(
+  const [playerHands, setPlayerHands] = useState<(TCard | null)[][]>(
     Array(playerNum)
       .fill(0)
       .map((player) => (player = [])),
@@ -61,6 +61,37 @@ const fiveCardDraw = () => {
       setTimeout(() => {
         setGamePhase((prev) => {
           return (prev = `first bet`);
+        });
+      }, 500);
+  };
+  const exchangeCard = (index: number = 0, cardCnt: number = 0) => {
+    const isAllChanged = cardSelects
+      .map((hands) => hands.filter((sel) => sel).length)
+      .reduce((a, c) => a + c, 0);
+    if (isAllChanged && index < maxHandsAmount)
+      setTimeout(() => {
+        console.log(cardSelects);
+        setPlayerHands((prev) =>
+          prev.map((hands, i) => {
+            if (i === index) return hands;
+            else hands;
+          }),
+        );
+        setCardPileAmount((prev) => prev);
+        setCardSelects((prev) =>
+          prev.map((selects) =>
+            selects.map((sel, i) => {
+              if (i === index) return false;
+              else return sel;
+            }),
+          ),
+        );
+        exchangeCard(index + 1);
+      }, 800);
+    else
+      setTimeout(() => {
+        setGamePhase((prev) => {
+          return (prev = `second bet`);
         });
       }, 500);
   };
@@ -216,11 +247,20 @@ const fiveCardDraw = () => {
                     setGamePhase((prev) => {
                       return (prev = "exchange hands");
                     });
-                    setTimeout(() => {
-                      setGamePhase((prev) => {
-                        return (prev = "second bet");
-                      });
-                    }, 500);
+                    setPlayerHands((prev) =>
+                      prev.map((hands, player) =>
+                        hands.map((card, i) =>
+                          cardSelects[player][i] ? null : card,
+                        ),
+                      ),
+                    );
+                    setUsedCardPileAmount(
+                      (prev) =>
+                        (prev = cardSelects
+                          .map((hands) => hands.filter((sel) => sel).length)
+                          .reduce((a, c) => a + c, 0)),
+                    );
+                    exchangeCard();
                   }}
                   desc={`Hands in Exchange!`}
                 />
